@@ -1,0 +1,295 @@
+#include <iostream>
+#include <clocale>
+using namespace std;
+
+// Структура узла
+struct Node{
+    int value;
+    Node* next;
+    Node* prev;
+
+    // Конструктор узла
+    Node(int v){
+        value = v;
+        next = NULL;
+        prev = NULL;
+    }
+};
+
+// Структура списка
+struct List{
+    int size = 0;
+    Node* head = NULL;
+    Node* tail = NULL; 
+
+    // Добавить в начало
+    void pushFront(int value){
+        Node* newNode = new Node(value);
+        newNode->next = head;
+        if(head == NULL){
+            tail = newNode;
+        } else{
+            head->prev = newNode;
+        }
+        head = newNode;
+        size++;
+    }
+
+    // Добавить в конец
+    void pushBack(int value){
+        Node* newNode = new Node(value);
+        if(head == NULL){
+            head = newNode;
+            tail = newNode;
+        }
+        else{
+            tail->next = newNode;
+            newNode->prev = tail;
+            tail = newNode;
+        }
+        size++;
+    }
+
+    // Удалить первый узел
+    void popFront(){
+        if(head == NULL) return;
+        Node* temp = head;
+        head = head->next;
+        if(head == NULL) tail = NULL;
+        else{
+            head->prev = NULL;
+        }
+        delete temp;
+        size--;
+    }
+
+    // Удалить последний узел
+    void popBack(){
+        if(head == NULL) return;
+        if(head->next == NULL){
+            delete head;
+            head = NULL;
+            tail = NULL;
+            size--;
+            return;
+        }
+        Node* temp = tail;
+        tail = tail->prev;
+        tail->next = NULL;
+        delete temp;
+        size--;
+    }
+
+    // Удалить узел по индексу
+    void erase(int k){
+        if(k < 0 || head == NULL) return;
+        if(k == 0){
+            popFront();
+            return;
+        }
+        Node* temp = head;
+        int i = 0;
+        while(i < k && temp != NULL){
+            temp = temp->next;
+            i++;
+        }
+        if(i != k || temp == NULL) return;
+        Node* toDelete = temp;
+        if(toDelete->next == NULL){
+            popBack();
+            return;
+        }
+        toDelete->prev->next = toDelete->next;
+        toDelete->next->prev = toDelete->prev;
+        delete toDelete;
+        size--;
+    }
+
+    // Вставка после узла
+    void insertAfter(int k, int value){
+        if(k < 0 || head == NULL) return;
+        Node* temp = head;
+        int i = 0;
+        while(i < k && temp != NULL){
+            temp = temp->next;
+            i++;
+        }
+        if(i != k || temp == NULL) return;
+        Node* newNode = new Node(value);
+        newNode->next = temp->next;
+        newNode->prev = temp;
+        if(temp->next == NULL){
+            tail = newNode;
+        } else{
+            temp->next->prev = newNode;
+        }
+        temp->next = newNode;
+        size++;
+    }
+
+    // Вставка перед узлом
+    void insertBefore(int k, int value){
+        if(k < 0 || head == NULL) return;
+        Node* temp = head;
+        int i = 0;
+        while(i < k && temp != NULL){
+            temp = temp->next;
+            i++;
+        }
+        if(i != k || temp == NULL) return;
+        Node* newNode = new Node(value);
+        newNode->next = temp;
+        newNode->prev = temp->prev;
+        if(temp->prev == NULL) head = newNode;
+        else temp->prev->next = newNode;
+        temp->prev = newNode;
+        size++;
+    }
+
+    // Удаление списка
+    void clear(){
+        while(head != NULL){
+            popFront();
+        }
+    }
+
+    // Сортировка методом вставки
+    void sort() {
+        if (head == NULL || head->next == NULL) return;
+        Node* cur = head->next;
+        while (cur != NULL) {
+            Node* nextNode = cur->next;
+            Node* search = cur->prev;
+            while (search != NULL && search->value > cur->value) {
+                search = search->prev;
+            }
+            if (search != cur->prev) {
+                cur->prev->next = cur->next;
+                if (cur->next != NULL) {
+                    cur->next->prev = cur->prev;
+                } else {
+                    tail = cur->prev;
+                }
+                if (search == NULL) {
+                    cur->next = head;
+                    cur->prev = NULL;
+                    head->prev = cur;
+                    head = cur;
+                } else {
+                    cur->next = search->next;
+                    cur->prev = search;
+                    search->next->prev = cur;
+                    search->next = cur;
+                }
+            }
+
+            cur = nextNode;
+        }
+    }
+
+    // Распечатать список
+    void print(){
+        Node* newNode = head;
+        while(newNode){
+            cout << newNode->value << " ";
+            newNode = newNode->next;
+        }
+        cout << '\n';
+        cout << '\n';
+    }
+
+    // Деструктор списка
+    ~List(){
+        clear();
+    }
+};
+
+
+int main(){
+    setlocale(LC_ALL, ".UTF8");
+
+    List list;
+    int n;
+    cout << "Введите количество узлов: ";
+    cin >> n;
+    cout << "Введите узлы списка: ";
+    for(int i = 0; i < n; i++){
+        int temp;
+        cin >> temp;
+        list.pushBack(temp);
+    }
+
+    cout << "Исходный список: ";
+    list.print();
+
+    int start;
+    cout << "Введите значение узла, который будет добавлен в начало: ";
+    cin >> start;
+    list.pushFront(start);
+    list.print();
+
+    int end;
+    cout << "Введите значение узла, который будет добавлен в конец: ";
+    cin >> end;
+    list.pushBack(end);
+    list.print();
+
+    int afterIndex, afterValue;
+    cout << "Введите индекс узла, после которого будет добавлен ещё один узел: ";
+    cin >> afterIndex;
+    cout << "Введите значение узла, который будет добавлен: ";
+    cin >> afterValue;
+    list.insertAfter(afterIndex, afterValue);
+    list.print();
+
+    int beforeIndex, beforeValue;
+    cout << "Введите индекс узла, перед которым будет добавлен ещё один узел: ";
+    cin >> beforeIndex;
+    cout << "Введите значение узла, который будет добавлен: ";
+    cin >> beforeValue;
+    list.insertBefore(beforeIndex, beforeValue);
+    list.print();
+
+    int s_e;
+    int count_e;
+    cout << "Введите индекс узла, начиная с которого будут удалены несколько узлов: ";
+    cin >> s_e;
+    cout << "Введите количество узлов, которые будут удалены: ";
+    cin >> count_e;
+    for(int i = 0; i < count_e; i++){
+        list.erase(s_e);
+    }
+
+    list.print();
+
+    int s_p;
+    int count_p;
+    cout << "Введите индекс узла, после которого будут добавлены ещё несколько узлов: ";
+    cin >> s_p;
+    cout << "Введите количество узлов, которые будут добавлены: ";
+    cin >> count_p;
+    for(int i = 0; i < count_p; i++){
+        int temp;
+        cout << "Введите значение узла, который будет добавлен: ";
+        cin >> temp;
+        list.insertAfter(s_p, temp);
+        s_p++;
+    }
+
+    list.print();
+
+    cout << "Список, отсортированный с помощью метода вставки: ";
+    list.sort();
+    list.print();
+
+    int deleteCount;
+    cout << "Введите количество узлов, которые будут удалены из списка: ";
+    cin >> deleteCount;
+    for(int i = 0; i < deleteCount; i++){
+        list.popBack();
+    }
+
+    list.print();
+    
+    return 0;
+}
