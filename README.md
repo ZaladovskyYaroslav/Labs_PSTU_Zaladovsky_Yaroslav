@@ -25,7 +25,7 @@
 |10| Динамические массивы | 19.11.2026 | ✅ |
 |11.1| Списки | 30.11.2026 | ✅ |
 |11.2| Стек | 01.12.2026 | ✅ |
-|11.3| Очередь | 07.11.2026 | ✅ |
+|11.3| Очередь | 07.12.2026 | ✅ |
 
 ![Anarchist Sanctury](https://lonelyreally.github.io/git-test/albums/asteria/ASFRIDAYS/asteria,%20kets4eki%20-%20ASFRIDAYS.jpeg)
 
