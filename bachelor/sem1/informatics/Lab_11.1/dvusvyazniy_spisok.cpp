@@ -11,22 +11,22 @@ struct Node{
     // Конструктор узла
     Node(int v){
         value = v;
-        next = NULL;
-        prev = NULL;
+        next = nullptr;
+        prev = nullptr;
     }
 };
 
 // Структура списка
 struct List{
     int size = 0;
-    Node* head = NULL;
-    Node* tail = NULL; 
+    Node* head = nullptr;
+    Node* tail = nullptr; 
 
-    // Добавить в начало
+    // Добавить узел в начало
     void pushFront(int value){
         Node* newNode = new Node(value);
         newNode->next = head;
-        if(head == NULL){
+        if(head == nullptr){
             tail = newNode;
         } else{
             head->prev = newNode;
@@ -35,10 +35,10 @@ struct List{
         size++;
     }
 
-    // Добавить в конец
+    // Добавить узел в конец
     void pushBack(int value){
         Node* newNode = new Node(value);
-        if(head == NULL){
+        if(head == nullptr){
             head = newNode;
             tail = newNode;
         }
@@ -52,12 +52,12 @@ struct List{
 
     // Удалить первый узел
     void popFront(){
-        if(head == NULL) return;
+        if(head == nullptr) return;
         Node* temp = head;
         head = head->next;
-        if(head == NULL) tail = NULL;
+        if(head == nullptr) tail = nullptr;
         else{
-            head->prev = NULL;
+            head->prev = nullptr;
         }
         delete temp;
         size--;
@@ -65,37 +65,37 @@ struct List{
 
     // Удалить последний узел
     void popBack(){
-        if(head == NULL) return;
-        if(head->next == NULL){
+        if(head == nullptr) return;
+        if(head->next == nullptr){
             delete head;
-            head = NULL;
-            tail = NULL;
+            head = nullptr;
+            tail = nullptr;
             size--;
             return;
         }
         Node* temp = tail;
         tail = tail->prev;
-        tail->next = NULL;
+        tail->next = nullptr;
         delete temp;
         size--;
     }
 
     // Удалить узел по индексу
     void erase(int k){
-        if(k < 0 || head == NULL) return;
+        if(k < 0 || head == nullptr) return;
         if(k == 0){
             popFront();
             return;
         }
         Node* temp = head;
         int i = 0;
-        while(i < k && temp != NULL){
+        while(i < k && temp != nullptr){
             temp = temp->next;
             i++;
         }
-        if(i != k || temp == NULL) return;
+        if(i != k || temp == nullptr) return;
         Node* toDelete = temp;
-        if(toDelete->next == NULL){
+        if(toDelete->next == nullptr){
             popBack();
             return;
         }
@@ -107,18 +107,18 @@ struct List{
 
     // Вставка после узла
     void insertAfter(int k, int value){
-        if(k < 0 || head == NULL) return;
+        if(k < 0 || head == nullptr) return;
         Node* temp = head;
         int i = 0;
-        while(i < k && temp != NULL){
+        while(i < k && temp != nullptr){
             temp = temp->next;
             i++;
         }
-        if(i != k || temp == NULL) return;
+        if(i != k || temp == nullptr) return;
         Node* newNode = new Node(value);
         newNode->next = temp->next;
         newNode->prev = temp;
-        if(temp->next == NULL){
+        if(temp->next == nullptr){
             tail = newNode;
         } else{
             temp->next->prev = newNode;
@@ -127,20 +127,20 @@ struct List{
         size++;
     }
 
-    // Вставка перед узлом
+    // Вставка узла перед другим узлом
     void insertBefore(int k, int value){
-        if(k < 0 || head == NULL) return;
+        if(k < 0 || head == nullptr) return;
         Node* temp = head;
         int i = 0;
-        while(i < k && temp != NULL){
+        while(i < k && temp != nullptr){
             temp = temp->next;
             i++;
         }
-        if(i != k || temp == NULL) return;
+        if(i != k || temp == nullptr) return;
         Node* newNode = new Node(value);
         newNode->next = temp;
         newNode->prev = temp->prev;
-        if(temp->prev == NULL) head = newNode;
+        if(temp->prev == nullptr) head = newNode;
         else temp->prev->next = newNode;
         temp->prev = newNode;
         size++;
@@ -148,54 +148,53 @@ struct List{
 
     // Удаление списка
     void clear(){
-        while(head != NULL){
+        while(head != nullptr){
             popFront();
         }
     }
 
     // Сортировка методом вставки
-    void sort() {
-        if (head == NULL || head->next == NULL) return;
+    void sort(){
+        if(head == nullptr || head->next == nullptr) return;
         Node* cur = head->next;
-        while (cur != NULL) {
+        while(cur != nullptr){
             Node* nextNode = cur->next;
             Node* search = cur->prev;
-            while (search != NULL && search->value > cur->value) {
+            while(search != nullptr && search->value > cur->value){
                 search = search->prev;
             }
-            if (search != cur->prev) {
+            if(search != cur->prev){
                 cur->prev->next = cur->next;
-                if (cur->next != NULL) {
-                    cur->next->prev = cur->prev;
-                } else {
-                    tail = cur->prev;
-                }
-                if (search == NULL) {
+                if(cur->next != nullptr) cur->next->prev = cur->prev;
+                else tail = cur->prev;
+                if(search == nullptr){
                     cur->next = head;
-                    cur->prev = NULL;
+                    cur->prev = nullptr;
                     head->prev = cur;
                     head = cur;
-                } else {
+                } else{
                     cur->next = search->next;
                     cur->prev = search;
                     search->next->prev = cur;
                     search->next = cur;
                 }
             }
-
             cur = nextNode;
         }
     }
 
     // Распечатать список
     void print(){
+        if(head == nullptr){
+            cout << "Двусвязный список пуст" << '\n' << '\n';
+            return;
+        }
         Node* newNode = head;
         while(newNode){
             cout << newNode->value << " ";
             newNode = newNode->next;
         }
-        cout << '\n';
-        cout << '\n';
+        cout << '\n' << '\n';
     }
 
     // Деструктор списка
@@ -278,18 +277,18 @@ int main(){
 
     list.print();
 
-    cout << "Список, отсортированный с помощью метода вставки: ";
-    list.sort();
-    list.print();
-
     int deleteCount;
     cout << "Введите количество узлов, которые будут удалены из списка: ";
     cin >> deleteCount;
     for(int i = 0; i < deleteCount; i++){
         list.popBack();
     }
-
+    
     list.print();
     
+    cout << "Список, отсортированный с помощью метода вставки: ";
+    list.sort();
+    list.print();
+
     return 0;
 }

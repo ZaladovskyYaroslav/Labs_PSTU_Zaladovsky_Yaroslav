@@ -19,31 +19,15 @@ struct Stack{
     Node* head = nullptr;
     int size = 0;
 
-    // Добавить узел в начало
-    void pushFront(int value){
+    // Добавить узел в стек
+    void push(int value){
         Node* newNode = new Node(value);
         newNode->next = head;
         head = newNode;
         size++;
     }
 
-    // Добавить узел в конец стека
-    void pushBack(int value){
-        Node* newNode = new Node(value);
-        if(head == nullptr){
-            head = newNode;
-            size++;
-            return;
-        }
-        Node* temp = head;
-        while(temp->next != nullptr){
-            temp = temp->next;
-        }
-        temp->next = newNode;
-        size++;
-    }
-
-    // Вставка после узла
+    // Вставка узла после другого узла
     void insertAfter(int k, int value){
         if(k < 0 || head == nullptr) return;
         Node* temp = head;
@@ -59,20 +43,20 @@ struct Stack{
         size++;
     }
 
-    // Вставка перед узлом
+    // Вставка узла перед другим узлом
     void insertBefore(int k, int value){
         if(k < 0 || head == nullptr) return;
         if(k == 0){
-            pushFront(value);
+            push(value);
             return;
         }
         Node* temp = head;
         int i = 0;
-        while(i < k - 1 && temp != 0){
+        while(i < k - 1 && temp != nullptr){
             temp = temp->next;
             i++;
         }
-        if(temp == nullptr) return;
+        if(temp == nullptr || temp->next == nullptr) return;
         Node* newNode = new Node(value);
         newNode->next = temp->next;
         temp->next = newNode;
@@ -80,7 +64,7 @@ struct Stack{
     }
 
     // Удалить вершину (верхний узел)
-    void popFront(){
+    void pop(){
         if(head == nullptr) return;
         Node* temp = head;
         head = head->next;
@@ -88,27 +72,11 @@ struct Stack{
         size--;
     }
 
-    // Удалить нижний узел
-    void popBack(){
-        if(head == nullptr) return;
-        if(head->next == nullptr){
-            popFront();
-            return;
-        }
-        Node* temp = head;
-        while(temp->next->next != nullptr){
-            temp = temp->next;
-        }
-        delete temp->next;
-        temp->next = nullptr;
-        size--;
-    }
-
     // Удалить узел по индексу
     void erase(int k){
         if(k < 0 || head == nullptr) return;
         if(k == 0){
-            popFront();
+            pop();
             return;
         }
         Node* temp = head;
@@ -126,20 +94,18 @@ struct Stack{
 
     // Метод сортировки
     void sort() {
-        if (head == nullptr || head->next == nullptr) return;
+        if(head == nullptr || head->next == nullptr) return;
         Node* sorted = nullptr;
         Node* current = head;
-        while (current != nullptr) {
+        while(current != nullptr){
             Node* nextNode = current->next;
-            if (sorted == nullptr || current->value <= sorted->value) {
+            if(sorted == nullptr || current->value <= sorted->value){
                 current->next = sorted;
                 sorted = current;
             } 
-            else {
+            else{
                 Node* temp = sorted;
-                while (temp->next != nullptr && temp->next->value < current->value) {
-                    temp = temp->next;
-                }
+                while (temp->next != nullptr && temp->next->value < current->value) temp = temp->next;
                 current->next = temp->next;
                 temp->next = current;
             }
@@ -150,19 +116,21 @@ struct Stack{
 
     // Печать стека
     void print(){
-        if(head == nullptr) return;
+        if(head == nullptr){
+            cout << "Стек пуст" << '\n' << '\n';
+            return;
+        }
         Node* temp = head;
         while(temp != nullptr){
             cout << temp->value << " ";
             temp = temp->next;
         }
-        cout << '\n';
-        cout << '\n';
+        cout << '\n' << '\n';
     }
 
     // Удаление стека
     void clear(){
-        while(head != nullptr) popFront();
+        while(head != nullptr) pop();
     }
 
     // Деструктор
@@ -182,22 +150,16 @@ int main(){
     for(int i = 0; i < n; i++){
         int temp;
         cin >> temp;
-        stack.pushFront(temp);
+        stack.push(temp);
     }
 
     cout << "Исходный стек: ";
     stack.print();
 
     int start;
-    cout << "Введите значение узла, который будет добавлен в начало: ";
+    cout << "Введите значение узла, который будет добавлен в стек: ";
     cin >> start;
-    stack.pushFront(start);
-    stack.print();
-
-    int end;
-    cout << "Введите значение узла, который будет добавлен в конец: ";
-    cin >> end;
-    stack.pushBack(end);
+    stack.push(start);
     stack.print();
 
     int afterIndex, afterValue;
@@ -243,19 +205,19 @@ int main(){
     }
 
     stack.print();
-
-    cout << "Стек, отсортированный с помощью метода вставки: ";
-    stack.sort();
-    stack.print();
-
+    
     int deleteCount;
     cout << "Введите количество узлов, которые будут удалены из стека: ";
     cin >> deleteCount;
     for(int i = 0; i < deleteCount; i++){
-        stack.popFront();
+        stack.pop();
     }
-
+    
     stack.print();
-
+    
+    cout << "Стек, отсортированный с помощью метода вставки: ";
+    stack.sort();
+    stack.print();
+    
     return 0;
 }
