@@ -21,7 +21,7 @@ struct List{
 
     // Добавить узел в конец
     void pushBack(int value){
-    Node* newNode = new Node(value);
+        Node* newNode = new Node(value);
         if(head == nullptr){
             head = newNode;
             tail = newNode;
@@ -44,7 +44,7 @@ struct List{
         }
     }
 
-    // Вставка узла после другого узла
+    // Вставка узла после другого узла (по индексу)
     void insertAfter(int k, int value){
         if(k < 0 || head == nullptr) return;
         Node* cur = head;
@@ -62,7 +62,29 @@ struct List{
         }
     }
 
-    // Вставка узла перед другим узлом
+    // Вставка узла по индексу
+    void insertOn(int k, int value){
+        if(k < 0 || head == nullptr) return;
+        if(k == 0){
+            pushFront(value);
+            return;
+        }
+        Node* cur = head;
+        int i = 0;
+        while(cur != nullptr && i < k - 1){
+            cur = cur->next;
+            i++;
+        }
+        if(cur == nullptr || cur->next == nullptr) return;
+        Node* newNode = new Node(value);
+        newNode->next = cur->next;
+        cur->next = newNode;
+        if(cur == tail){
+            tail = newNode;
+        }
+    }
+
+    // Вставка узла перед другим узлом (по индексу)
     void insertBefore(int k, int value){
         if(k < 0 || head == nullptr) return;
         if(k == 0){
@@ -76,6 +98,76 @@ struct List{
             i++;
         }
         if(prev == nullptr || prev->next == nullptr) return;
+        Node* newNode = new Node(value);
+        newNode->next = prev->next;
+        prev->next = newNode;
+    }
+
+    // --- НОВЫЕ МЕТОДЫ ПО ВВЕДЁННОМУ ЗНАЧЕНИЮ УЗЛА ---
+
+    // Вставка ПОСЛЕ узла с заданным значением
+    void insertAfterValue(int targetValue, int value){
+        if(head == nullptr){
+            cout << "Список пуст!" << '\n';
+            return;
+        }
+        Node* cur = head;
+        while(cur != nullptr && cur->value != targetValue){
+            cur = cur->next;
+        }
+        if(cur == nullptr){
+            cout << "Узел с таким значением не найден!" << '\n';
+            return;
+        }
+        Node* newNode = new Node(value);
+        newNode->next = cur->next;
+        cur->next = newNode;
+        if(cur == tail){
+            tail = newNode;
+        }
+    }
+
+    // Вставка на место (индекс) узла с заданным значением
+    void insertOnValue(int targetValue, int value){
+        if(head == nullptr){
+            cout << "Список пуст!" << '\n';
+            return;
+        }
+        if(head->value == targetValue){
+            pushFront(value);
+            return;
+        }
+        Node* prev = head;
+        while(prev->next != nullptr && prev->next->value != targetValue){
+            prev = prev->next;
+        }
+        if(prev->next == nullptr){
+            cout << "Узел с таким значением не найден!" << '\n';
+            return;
+        }
+        Node* newNode = new Node(value);
+        newNode->next = prev->next;
+        prev->next = newNode;
+    }
+
+    // Вставка ПЕРЕД узлом с заданным значением
+    void insertBeforeValue(int targetValue, int value){
+        if(head == nullptr){
+            cout << "Список пуст!" << '\n';
+            return;
+        }
+        if(head->value == targetValue){
+            pushFront(value);
+            return;
+        }
+        Node* prev = head;
+        while(prev->next != nullptr && prev->next->value != targetValue){
+            prev = prev->next;
+        }
+        if(prev->next == nullptr){
+            cout << "Узел с таким значением не найден!" << '\n';
+            return;
+        }
         Node* newNode = new Node(value);
         newNode->next = prev->next;
         prev->next = newNode;
@@ -218,20 +310,28 @@ int main(){
     list.pushBack(end);
     list.print();
 
-    int afterIndex, afterValue;
-    cout << "Введите индекс узла, после которого будет добавлен ещё один узел: ";
-    cin >> afterIndex;
+    int afterTarget, afterValue;
+    cout << "Введите значение узла, после которого будет добавлен ещё один узел: ";
+    cin >> afterTarget;
     cout << "Введите значение узла, который будет добавлен: ";
     cin >> afterValue;
-    list.insertAfter(afterIndex, afterValue);
+    list.insertAfterValue(afterTarget, afterValue);
+    list.print();
+
+    int onTarget, onValue;
+    cout << "Введите значение узла, на место которого будет вставлен новый узел: ";
+    cin >> onTarget;
+    cout << "Введите значение узла, который будет добавлен: ";
+    cin >> onValue;
+    list.insertOnValue(onTarget, onValue);
     list.print();
     
-    int beforeIndex, beforeValue;
-    cout << "Введите индекс узла, перед которым будет добавлен ещё один узел: ";
-    cin >> beforeIndex;
+    int beforeTarget, beforeValue;
+    cout << "Введите значение узла, перед которым будет добавлен ещё один узел: ";
+    cin >> beforeTarget;
     cout << "Введите значение узла, который будет добавлен: ";
     cin >> beforeValue;
-    list.insertBefore(beforeIndex, beforeValue);
+    list.insertBeforeValue(beforeTarget, beforeValue);
     list.print();
 
     int s_e;
